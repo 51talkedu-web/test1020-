@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性格测试 - 发现真实的自己</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .question {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        .question h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .navigation {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .personality-type {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .personality-type h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .trait {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>性格测试</h1>
+            <p>通过20道题目，发现真实的自己</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="question-container" id="questionContainer">
+            <!-- 题目将通过JavaScript动态生成 -->
+        </div>
+
+        <div class="navigation">
+            <button class="btn" id="prevBtn" onclick="previousQuestion()" disabled>上一题</button>
+            <span id="questionNumber">1 / 20</span>
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="personality-type" id="personalityType">
+                <!-- 结果将通过JavaScript显示 -->
+            </div>
+            <div class="description" id="description">
+                <!-- 描述将通过JavaScript显示 -->
+            </div>
+            <div class="traits" id="traits">
+                <!-- 特征将通过JavaScript显示 -->
+            </div>
+            <button class="btn" onclick="restartTest()">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 性格测试题目数据
+        const questions = [
+            {
+                question: "在聚会中，你更倾向于：",
+                options: [
+                    { text: "主动与陌生人交谈", type: "E" },
+                    { text: "与熟悉的朋友聊天", type: "I" },
+                    { text: "观察周围的人和环境", type: "I" },
+                    { text: "成为聚会的焦点", type: "E" }
+                ]
+            },
+            {
+                question: "做决定时，你更依赖：",
+                options: [
+                    { text: "逻辑分析和事实", type: "T" },
+                    { text: "直觉和感受", type: "F" },
+                    { text: "他人的意见和感受", type: "F" },
+                    { text: "客观的数据和证据", type: "T" }
+                ]
+            },
+            {
+                question: "你更喜欢：",
+                options: [
+                    { text: "制定详细的计划", type: "J" },
+                    { text: "保持灵活性，随机应变", type: "P" },
+                    { text: "按部就班地执行", type: "J" },
+                    { text: "探索新的可能性", type: "P" }
+                ]
+            },
+            {
+                question: "学习新知识时，你倾向于：",
+                options: [
+                    { text: "关注具体的事实和细节", type: "S" },
+                    { text: "寻找模式和可能性", type: "N" },
+                    { text: "通过实践来学习", type: "S" },
+                    { text: "理解概念和理论", type: "N" }
+                ]
+            },
+            {
+                question: "在工作中，你更重视：",
+                options: [
+                    { text: "效率和结果", type: "T" },
+                    { text: "团队和谐", type: "F" },
+                    { text: "公平和正义", type: "T" },
+                    { text: "个人成长", type: "F" }
+                ]
+            },
+            {
+                question: "面对压力时，你会：",
+                options: [
+                    { text: "寻求他人的支持", type: "E" },
+                    { text: "独自思考解决方案", type: "I" },
+                    { text: "通过交流释放压力", type: "E" },
+                    { text: "需要安静的空间", type: "I" }
+                ]
+            },
+            {
+                question: "你更喜欢的工作环境是：",
+                options: [
+                    { text: "有明确规则和流程", type: "J" },
+                    { text: "自由灵活的氛围", type: "P" },
+                    { text: "结构化和有序的", type: "J" },
+                    { text: "充满变化和挑战", type: "P" }
+                ]
+            },
+            {
+                question: "在解决问题时，你更关注：",
+                options: [
+                    { text: "现实可行的解决方案", type: "S" },
+                    { text: "创新和突破性想法", type: "N" },
+                    { text: "已验证的方法", type: "S" },
+                    { text: "未来的可能性", type: "N" }
+                ]
+            },
+            {
+                question: "你更容易被什么打动：",
+                options: [
+                    { text: "逻辑清晰的论证", type: "T" },
+                    { text: "感人的故事", type: "F" },
+                    { text: "客观的分析", type: "T" },
+                    { text: "情感的共鸣", type: "F" }
+                ]
+            },
+            {
+                question: "在团队中，你更愿意：",
+                options: [
+                    { text: "领导和指导他人", type: "E" },
+                    { text: "专注于自己的任务", type: "I" },
+                    { text: "协调团队合作", type: "E" },
+                    { text: "提供专业建议", type: "I" }
+                ]
+            },
+            {
+                question: "你更喜欢：",
+                options: [
+                    { text: "按时完成任务", type: "J" },
+                    { text: "在截止日期前灵活调整", type: "P" },
+                    { text: "提前规划和准备", type: "J" },
+                    { text: "在压力下发挥最佳状态", type: "P" }
+                ]
+            },
+            {
+                question: "你更信任：",
+                options: [
+                    { text: "经验和传统", type: "S" },
+                    { text: "直觉和洞察", type: "N" },
+                    { text: "实际的证据", type: "S" },
+                    { text: "理论和概念", type: "N" }
+                ]
+            },
+            {
+                question: "批评他人时，你更倾向于：",
+                options: [
+                    { text: "直接指出问题", type: "T" },
+                    { text: "考虑对方的感受", type: "F" },
+                    { text: "客观分析事实", type: "T" },
+                    { text: "温和地提出建议", type: "F" }
+                ]
+            },
+            {
+                question: "休息时，你更喜欢：",
+                options: [
+                    { text: "与朋友聚会", type: "E" },
+                    { text: "独自放松", type: "I" },
+                    { text: "参加社交活动", type: "E" },
+                    { text: "安静地思考", type: "I" }
+                ]
+            },
+            {
+                question: "你更重视：",
+                options: [
+                    { text: "完成既定目标", type: "J" },
+                    { text: "探索新的机会", type: "P" },
+                    { text: "稳定和可预测性", type: "J" },
+                    { text: "变化和新鲜感", type: "P" }
+                ]
+            },
+            {
+                question: "在学习中，你更喜欢：",
+                options: [
+                    { text: "具体的例子和应用", type: "S" },
+                    { text: "抽象的理论和概念", type: "N" },
+                    { text: "循序渐进的方法", type: "S" },
+                    { text: "跳跃式的思维", type: "N" }
+                ]
+            },
+            {
+                question: "你更容易：",
+                options: [
+                    { text: "保持客观和冷静", type: "T" },
+                    { text: "感同身受", type: "F" },
+                    { text: "理性分析", type: "T" },
+                    { text: "情感投入", type: "F" }
+                ]
+            },
+            {
+                question: "在新环境中，你会：",
+                options: [
+                    { text: "主动结识新朋友", type: "E" },
+                    { text: "观察和适应环境", type: "I" },
+                    { text: "快速融入群体", type: "E" },
+                    { text: "慢慢熟悉环境", type: "I" }
+                ]
+            },
+            {
+                question: "你更喜欢的生活方式是：",
+                options: [
+                    { text: "有规律和计划的", type: "J" },
+                    { text: "自由和随性的", type: "P" },
+                    { text: "井然有序的", type: "J" },
+                    { text: "充满惊喜的", type: "P" }
+                ]
+            },
+            {
+                question: "你更关注：",
+                options: [
+                    { text: "当前的现实情况", type: "S" },
+                    { text: "未来的发展趋势", type: "N" },
+                    { text: "具体的细节", type: "S" },
+                    { text: "整体的愿景", type: "N" }
+                ]
+            }
+        ];
+
+        // 性格类型定义
+        const personalityTypes = {
+            "INTJ": {
+                name: "建筑师",
+                description: "你是一个富有想象力和战略性的思想家，对一切都有计划。你独立、果断，对自己和他人都有很高的标准。",
+                traits: ["独立思考", "战略规划", "追求完美", "理性分析"]
+            },
+            "INTP": {
+                name: "思想家",
+                description: "你是一个创新的发明家，对知识有着不可抑制的渴望。你灵活、适应性强，喜欢探索新的可能性。",
+                traits: ["逻辑思维", "创新能力", "求知欲强", "灵活适应"]
+            },
+            "ENTJ": {
+                name: "指挥官",
+                description: "你是一个大胆、富有想象力、意志强烈的领导者，总能找到或创造解决问题的方法。",
+                traits: ["天生领导", "目标导向", "决策果断", "组织能力"]
+            },
+            "ENTP": {
+                name: "辩论家",
+                description: "你是一个聪明好奇的思想家，无法抗拒智力上的挑战。你机智、原创，善于激发他人。",
+                traits: ["创新思维", "善于辩论", "适应性强", "激励他人"]
+            },
+            "INFJ": {
+                name: "提倡者",
+                description: "你是一个安静而神秘的人，同时也很鼓舞人心，不知疲倦的理想主义者。你有强烈的直觉和同理心。",
+                traits: ["理想主义", "同理心强", "洞察力强", "追求意义"]
+            },
+            "INFP": {
+                name: "调停者",
+                description: "你是一个诗意的、善良的利他主义者，总是热心帮助好的事业。你真诚、有创造力，追求和谐。",
+                traits: ["价值驱动", "创造力强", "同情心强", "追求和谐"]
+            },
+            "ENFJ": {
+                name: "主人公",
+                description: "你是一个有魅力、鼓舞人心的领导者，能够吸引听众。你热情、利他，善于帮助他人发挥潜力。",
+                traits: ["鼓舞他人", "同理心强", "组织能力", "追求成长"]
+            },
+            "ENFP": {
+                name: "竞选者",
+                description: "你是一个热情、有创造力的社交家，总能找到微笑的理由。你乐观、充满活力，善于激励他人。",
+                traits: ["热情洋溢", "创造力强", "社交能力", "乐观向上"]
+            },
+            "ISTJ": {
+                name: "物流师",
+                description: "你是一个实用主义的、注重事实的可靠人士，可靠性无可置疑。你有责任心，注重细节。",
+                traits: ["责任心强", "注重细节", "可靠稳定", "遵守规则"]
+            },
+            "ISFJ": {
+                name: "守护者",
+                description: "你是一个非常专注、温暖的守护者，时刻准备保护爱的人。你善良、负责，总是为他人着想。",
+                traits: ["关爱他人", "责任心强", "细心体贴", "忠诚可靠"]
+            },
+            "ESTJ": {
+                name: "总经理",
+                description: "你是一个出色的管理者，在管理事物或人员方面无与伦比。你有组织性，善于制定和执行计划。",
+                traits: ["组织能力", "执行力强", "目标导向", "领导才能"]
+            },
+            "ESFJ": {
+                name: "执政官",
+                description: "你是一个非常关心他人、社交能力强、受欢迎的人，总是热心帮助他人。你和谐、合作，重视传统。",
+                traits: ["关心他人", "社交能力", "团队合作", "重视和谐"]
+            },
+            "ISTP": {
+                name: "鉴赏家",
+                description: "你是一个大胆而实际的实验家，擅长使用各种工具。你冷静、灵活，善于解决实际问题。",
+                traits: ["实践能力", "冷静理性", "灵活适应", "解决问题"]
+            },
+            "ISFP": {
+                name: "探险家",
+                description: "你是一个灵活、有魅力的艺术家，时刻准备探索新的可能性。你温和、敏感，追求美好。",
+                traits: ["艺术天赋", "温和敏感", "灵活开放", "追求美好"]
+            },
+            "ESTP": {
+                name: "企业家",
+                description: "你是一个聪明、精力充沛、善于感知的人，真正享受生活在边缘的感觉。你行动力强，适应性好。",
+                traits: ["行动力强", "适应性好", "现实主义", "享受当下"]
+            },
+            "ESFP": {
+                name: "娱乐家",
+                description: "你是一个自发的、精力充沛、热情的表演者，生活对你来说从不无聊。你乐观、友善，善于激励他人。",
+                traits: ["热情开朗", "善于表现", "乐观向上", "激励他人"]
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // 初始化测试
+        function initTest() {
+            currentQuestion = 0;
+            answers = [];
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            document.getElementById('resultContainer').classList.remove('show');
+            document.getElementById('questionContainer').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'flex';
+            document.querySelector('.progress-bar').style.display = 'block';
+            showQuestion();
+        }
+
+        // 显示当前题目
+        function showQuestion() {
+            const container = document.getElementById('questionContainer');
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question active">
+                    <h3>${question.question}</h3>
+                    <div class="options">
+                        ${question.options.map((option, index) => 
+                            `<div class="option" onclick="selectOption(${index})" data-type="${option.type}">
+                                ${option.text}
+                            </div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+            updateNavigation();
+        }
+
+        // 选择选项
+        function selectOption(optionIndex) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            const selectedType = options[optionIndex].dataset.type;
+            answers[currentQuestion] = { optionIndex, type: selectedType };
+            
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (answers[currentQuestion]) {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    showQuestion();
+                } else {
+                    calculateResult();
+                }
+            }
+        }
+
+        // 上一题
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+                
+                // 恢复之前的选择
+                if (answers[currentQuestion]) {
+                    const options = document.querySelectorAll('.option');
+                    options[answers[currentQuestion].optionIndex].classList.add('selected');
+                    document.getElementById('nextBtn').disabled = false;
+                }
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            document.getElementById('questionNumber').textContent = `${currentQuestion + 1} / ${questions.length}`;
+        }
+
+        // 更新导航按钮
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = !answers[currentQuestion];
+            
+            if (currentQuestion === questions.length - 1 && answers[currentQuestion]) {
+                document.getElementById('nextBtn').textContent = '查看结果';
+            } else {
+                document.getElementById('nextBtn').textContent = '下一题';
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 重置分数
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            
+            // 计算各维度分数
+            answers.forEach(answer => {
+                if (answer && answer.type) {
+                    scores[answer.type]++;
+                }
+            });
+            
+            // 确定性格类型
+            let personalityType = '';
+            personalityType += scores.E > scores.I ? 'E' : 'I';
+            personalityType += scores.S > scores.N ? 'S' : 'N';
+            personalityType += scores.T > scores.F ? 'T' : 'F';
+            personalityType += scores.J > scores.P ? 'J' : 'P';
+            
+            showResult(personalityType);
+        }
+
+        // 显示结果
+        function showResult(type) {
+            const personality = personalityTypes[type];
+            
+            document.getElementById('questionContainer').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            document.getElementById('personalityType').innerHTML = `
+                <h2>${type}</h2>
+                <h3>${personality.name}</h3>
+            `;
+            
+            document.getElementById('description').innerHTML = `
+                <h4>性格描述</h4>
+                <p>${personality.description}</p>
+            `;
+            
+            document.getElementById('traits').innerHTML = personality.traits.map(trait => 
+                `<div class="trait">${trait}</div>`
+            ).join('');
+            
+            document.getElementById('resultContainer').classList.add('show');
+        }
+
+        // 重新开始测试
+        function restartTest() {
+            initTest();
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initTest();
+        };
+    </script>
+</body>
+</html>
